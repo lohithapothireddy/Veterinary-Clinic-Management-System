@@ -1,7 +1,9 @@
 # Veterinary Clinic Management System (PawCare)
 
 Software Engineering PBL (Project-Based Learning), II Year B.Tech I Sem, CSE-11, 2026-27
+
 Vasireddy Venkatadri International Technological University, Guntur
+
 Supervisor: Mr. A. Srinivasa Rao (Ph.D), Professor, Dept. of CSE
 
 A Flask web application that centralizes owners, pets, appointments, medical records,
