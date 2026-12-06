@@ -1,9 +1,0 @@
-{% extends 'base.html' %}
-{% from '_macros.html' import form, head %}
-{% block content %}
-{{ head(eyebrow, title, '') }}
-<div class="panel form-panel">
-  {{ form(fields, values, button) }}
-  <p><a class="clear" href="{{ back }}">← Cancel and go back</a></p>
-</div>
-{% endblock %}
