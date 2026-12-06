@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import form, head, csrf %}
+{% set title = 'Users & roles' %}
+{% block content %}
+{{ head('ADMINISTRATION', 'Users & roles', 'Create staff accounts and control what each role can do.') }}
+<div class="panel form-panel"><h2>Create user</h2>{{ form(fields, values, '＋ Create user') }}
+  <p class="hint"><b>Admin</b>: everything. <b>Receptionist</b>: owners, pets, appointments, billing. <b>Veterinarian</b>: records, prescriptions, vaccinations, appointment status.</p></div>
+<div class="panel"><div class="panel-head"><h2>Accounts <span class="count">{{ items | length }}</span></h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>USERNAME</th><th>ROLE</th><th>ACTIVE</th><th>NEW PASSWORD (OPTIONAL)</th><th></th></tr></thead>
+    <tbody>
+    {% for u in items %}
+      <tr>
+      <td><form id="uf-{{ u.id }}" method="post" action="{{ url_for('user_update', item_id=u.id) }}">{{ csrf() }}</form><b>{{ u.username }}</b>{% if u.id == current_user().id %} <small>(you)</small>{% endif %}</td>
+      <td><select name="role" form="uf-{{ u.id }}" aria-label="Role">{% for r in roles %}<option{% if r == u.role %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></td>
+      <td><label class="check"><input type="checkbox" name="active" value="1" form="uf-{{ u.id }}"{% if u.active %} checked{% endif %}> Active</label></td>
+      <td><input type="password" name="new_password" form="uf-{{ u.id }}" autocomplete="new-password" placeholder="leave blank to keep"></td>
+      <td><button class="btn tiny" form="uf-{{ u.id }}">Save</button></td></tr>
+    {% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

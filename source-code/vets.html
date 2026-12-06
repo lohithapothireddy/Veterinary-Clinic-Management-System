@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import form, search, pager, head, post_button %}
+{% set title = 'Veterinarians' %}
+{% block content %}
+{{ head('DIRECTORY', 'Veterinarians', 'Manage veterinary team members') }}
+{% if can_write('veterinarians') %}<div class="panel form-panel"><h2>Add veterinarian</h2>{{ form(fields, values, '＋ Add veterinarian') }}</div>{% endif %}
+<div class="panel">
+  <div class="panel-head"><h2>Team <span class="count">{{ pg.total }}</span></h2>{{ search(q, 'Search name or specialization') }}</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>NAME</th><th>SPECIALIZATION</th><th>PHONE</th><th>EMAIL</th><th>STATUS</th>{% if can_write('veterinarians') %}<th>ACTION</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for v in pg.items %}
+      <tr><td><b>{{ v.name }}</b></td><td>{{ v.specialization or '—' }}</td><td>{{ v.phone or '—' }}</td><td>{{ v.email or '—' }}</td>
+      <td><span class="pill {{ 'paid' if v.active else 'cancelled' }}">{{ 'Active' if v.active else 'Inactive' }}</span></td>
+      {% if can_write('veterinarians') %}<td class="actions"><a class="btn tiny" href="{{ url_for('vet_edit', item_id=v.id) }}">Edit</a>
+        {{ post_button(url_for('vet_toggle', item_id=v.id), 'Deactivate' if v.active else 'Activate') }}</td>{% endif %}</tr>
+    {% else %}<tr><td colspan="6" class="empty">No veterinarians found.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {{ pager(pg) }}
+</div>
+{% endblock %}

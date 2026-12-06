@@ -1,0 +1,60 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro render_fields(fields, values) %}
+{% for f in fields %}
+<div{% if f.kind == 'textarea' %} class="wide-field"{% endif %}>
+  {% if f.kind == 'checkbox' %}
+    <label class="check"><input type="checkbox" id="f-{{ f.name }}" name="{{ f.name }}" value="1"{% if values.get(f.name) %} checked{% endif %}> {{ f.label }}</label>
+  {% else %}
+    <label for="f-{{ f.name }}">{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}</label>
+    {% if f.kind == 'select' %}
+      <select id="f-{{ f.name }}" name="{{ f.name }}"{% if f.required %} required{% endif %}>
+        {% if f.blank %}<option value="">Select…</option>{% endif %}
+        {% for value, label in f.options %}
+          <option value="{{ value }}"{% if (values.get(f.name) | string) == (value | string) %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    {% elif f.kind == 'textarea' %}
+      <textarea id="f-{{ f.name }}" name="{{ f.name }}"{% if f.required %} required{% endif %}{% for k, v in f.attrs.items() %} {{ k }}="{{ v }}"{% endfor %}>{{ values.get(f.name, '') or '' }}</textarea>
+    {% else %}
+      <input id="f-{{ f.name }}" type="{{ f.kind }}" name="{{ f.name }}"{% if f.kind != 'password' %} value="{{ values.get(f.name, '') if values.get(f.name, '') is not none else '' }}"{% endif %}{% if f.required %} required{% endif %}{% for k, v in f.attrs.items() %} {{ k }}="{{ v }}"{% endfor %}>
+    {% endif %}
+  {% endif %}
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro form(fields, values, button, action='') %}
+<form method="post" action="{{ action }}" class="form-grid">
+  {{ csrf() }}
+  {{ render_fields(fields, values) }}
+  <div class="form-action"><button class="btn primary">{{ button }}</button></div>
+</form>
+{% endmacro %}
+
+{% macro search(q, placeholder) %}
+<form method="get" class="searchbar">
+  <input type="search" name="q" value="{{ q or '' }}" placeholder="{{ placeholder }}" maxlength="80">
+  {{ caller() if caller else '' }}
+  <button class="btn tiny">Search</button>
+  {% if q or request.args.get('status') or request.args.get('date') or request.args.get('filter') %}<a class="clear" href="{{ request.path }}">Clear</a>{% endif %}
+</form>
+{% endmacro %}
+
+{% macro pager(pg) %}
+{% if pg and pg.pages > 1 %}
+<div class="pager">
+  {% if pg.has_prev %}<a href="{{ page_url(pg.prev_num) }}">← Previous</a>{% else %}<span></span>{% endif %}
+  <span>Page {{ pg.page }} of {{ pg.pages }} · {{ pg.total }} records</span>
+  {% if pg.has_next %}<a href="{{ page_url(pg.next_num) }}">Next →</a>{% else %}<span></span>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro post_button(url, label, cls='btn tiny', confirm='') %}
+<form method="post" action="{{ url }}" class="inline-form"{% if confirm %} onsubmit="return confirm('{{ confirm }}')"{% endif %}>{{ csrf() }}<button class="{{ cls }}">{{ label }}</button></form>
+{% endmacro %}
+
+{% macro head(eyebrow, title, subtitle) %}
+<div class="page-head"><div><p class="eyebrow">{{ eyebrow }}</p><h1>{{ title }}</h1>{% if subtitle %}<p class="muted">{{ subtitle }}</p>{% endif %}</div></div>
+{% endmacro %}
