@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import head %}
+{% set title = pet.name %}
+{% block content %}
+{{ head('PATIENT PROFILE', pet.name, pet.species ~ (' · ' ~ pet.breed if pet.breed else '') ~ ' · ' ~ (pet.sex or 'Sex not set') ~ ' · ' ~ pet.age_text) }}
+<div class="panel">
+  <div class="panel-head"><div><h2>Owner</h2><p class="muted">{{ pet.owner.name }} · {{ pet.owner.phone }}{% if pet.owner.email %} · {{ pet.owner.email }}{% endif %}</p></div>
+    {% if can_write('pets') %}<a class="btn tiny" href="{{ url_for('pet_edit', item_id=pet.id) }}">Edit pet</a>{% endif %}</div>
+  {% if pet.notes %}<p>{{ pet.notes }}</p>{% endif %}
+</div>
+{% if can_view('records') %}
+<div class="panel"><div class="panel-head"><h2>Medical history <span class="count">{{ records | length }}</span></h2></div>
+  <div class="table-wrap"><table><thead><tr><th>DATE</th><th>VETERINARIAN</th><th>DIAGNOSIS</th><th>TREATMENT</th><th></th></tr></thead><tbody>
+  {% for r in records %}<tr><td>{{ r.visit_date }}</td><td>{{ r.vet.name }}</td><td>{{ r.diagnosis or '—' }}</td><td>{{ r.treatment or '—' }}</td><td><a class="btn tiny" href="{{ url_for('record_detail', item_id=r.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No consultations recorded.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+<div class="panel"><div class="panel-head"><h2>Vaccinations <span class="count">{{ vaccinations | length }}</span></h2></div>
+  <div class="table-wrap"><table><thead><tr><th>VACCINE</th><th>GIVEN ON</th><th>NEXT DUE</th><th>STATE</th></tr></thead><tbody>
+  {% for v in vaccinations %}<tr><td><b>{{ v.vaccine }}</b></td><td>{{ v.given_on }}</td><td>{{ v.due_on or 'Not set' }}</td><td><span class="pill {{ 'cancelled' if v.state == 'Overdue' else ('scheduled' if v.state == 'Due soon' else '') }}">{{ v.state }}</span></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No vaccinations recorded.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="panel"><div class="panel-head"><h2>Appointments <span class="count">{{ appointments | length }}</span></h2></div>
+  <div class="table-wrap"><table><thead><tr><th>DATE &amp; TIME</th><th>VETERINARIAN</th><th>REASON</th><th>STATUS</th></tr></thead><tbody>
+  {% for a in appointments %}<tr><td>{{ a.appointment_at.strftime('%d %b %Y, %I:%M %p') }}</td><td>{{ a.vet.name }}</td><td>{{ a.reason or '—' }}</td><td><span class="pill {{ a.status | lower }}">{{ a.status }}</span></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No appointments.</td></tr>{% endfor %}</tbody></table></div></div>
+{% if can_view('billing') %}
+<div class="panel"><div class="panel-head"><h2>Invoices <span class="count">{{ invoices | length }}</span></h2></div>
+  <div class="table-wrap"><table><thead><tr><th>DATE</th><th>DESCRIPTION</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody>
+  {% for i in invoices %}<tr><td>{{ i.created_on }}</td><td>{{ i.description or '—' }}</td><td>₹{{ '%.2f' | format(i.amount) }}</td><td><span class="pill {{ i.status | lower }}">{{ i.status }}</span></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No invoices.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

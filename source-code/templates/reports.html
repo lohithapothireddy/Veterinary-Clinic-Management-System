@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import head %}
+{% set title = 'Reports' %}
+{% block content %}
+{{ head('CLINIC INSIGHTS', 'Reports', "A snapshot of your clinic's activity.") }}
+<div class="stats">
+  <div class="stat"><span class="muted">Registered pets</span><strong>{{ pets }}</strong></div>
+  <div class="stat"><span class="muted">Pet owners</span><strong>{{ owners }}</strong></div>
+  <div class="stat"><span class="muted">Consultations (all time)</span><strong>{{ visits }}</strong><small>{{ recent_visits }} in the last 30 days</small></div>
+  <div class="stat"><span class="muted">Total appointments</span><strong>{{ appointments }}</strong></div>
+</div>
+<div class="two-col">
+  <div class="panel revenue"><span class="muted">Collected revenue</span><strong>₹{{ '%.2f' | format(revenue) }}</strong><p class="muted">Sum of invoices marked as paid.</p></div>
+  <div class="panel revenue"><span class="muted">Outstanding payments</span><strong>₹{{ '%.2f' | format(outstanding) }}</strong><p class="muted">Sum of unpaid invoices.</p></div>
+</div>
+<div class="two-col">
+  <div class="panel"><div class="panel-head"><h2>Appointments by status</h2></div>
+    {% for s in statuses %}<div class="stock-row"><span class="pill {{ s | lower }}">{{ s }}</span><span></span><span class="stock-count">{{ by_status.get(s, 0) }}</span></div>{% endfor %}</div>
+  <div class="panel"><div class="panel-head"><h2>Attention needed</h2></div>
+    <div class="stock-row"><span><b>Medicines at or below reorder level</b></span><span></span><span class="stock-count">{{ low_stock }}</span></div>
+    <div class="stock-row"><span><b>Overdue vaccinations</b></span><span></span><span class="stock-count">{{ overdue }}</span></div></div>
+</div>
+{% endblock %}
