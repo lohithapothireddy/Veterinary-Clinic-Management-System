@@ -1,9 +1,0 @@
-{% extends 'base.html' %}
-{% block content %}
-<div class="panel error-page">
-  <p class="eyebrow">ERROR {{ code }}</p>
-  <h1>{{ title }}</h1>
-  <p class="muted">{{ message }}</p>
-  <p><a class="btn primary" href="{{ url_for('dashboard') if current_user() else url_for('login') }}">Back to {{ 'overview' if current_user() else 'sign in' }}</a></p>
-</div>
-{% endblock %}
