@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import head, csrf %}
+{% set title = 'Backup & restore' %}
+{% block content %}
+{{ head('ADMINISTRATION', 'Backup & restore', 'Protect clinic records with regular backups and test restores.') }}
+{% if not supported %}
+<div class="panel"><h2>MySQL database detected</h2>
+  <p>Built-in backups work with the default SQLite database. For MySQL, back up with <code>mysqldump</code> (for example <code>mysqldump -u user -p pawcare_db &gt; pawcare_backup.sql</code>) and restore with the <code>mysql</code> client. Test a restore at least once a month.</p></div>
+{% else %}
+<div class="panel">
+  <div class="panel-head"><div><h2>Create a backup</h2><p class="muted">A backup is also created automatically once every 24 hours. {% if age is none %}No backup exists yet.{% else %}Latest backup: {{ '%.1f' | format(age) }} hours ago.{% endif %}</p></div>
+    <form method="post" action="{{ url_for('backup_create') }}">{{ csrf() }}<button class="btn primary">Back up now</button></form></div>
+</div>
+<div class="panel"><div class="panel-head"><h2>Available backups <span class="count">{{ backups | length }}</span></h2></div>
+  <div class="table-wrap"><table><thead><tr><th>FILE</th><th>CREATED</th><th>SIZE</th><th>ACTION</th></tr></thead><tbody>
+  {% for b in backups %}
+    <tr><td>{{ b.name }}</td><td>{{ b.created.strftime('%d %b %Y, %I:%M %p') }}</td><td>{{ b.size_kb }} KB</td>
+    <td class="actions"><a class="btn tiny" href="{{ url_for('backup_download', name=b.name) }}">Download</a>
+      <form method="post" action="{{ url_for('backup_restore', name=b.name) }}" class="inline-form" onsubmit="return confirm('Restore this backup? Current data will be replaced (a safety backup is made first).')">{{ csrf() }}
+        <label class="check"><input type="checkbox" name="confirm" value="1" required> Confirm</label><button class="btn tiny">Restore</button></form></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No backups yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="hint">Restoring replaces all current data and signs everyone out. Store copies of important backups away from this computer. Run a test restore monthly.</p>
+</div>
+{% endif %}
+{% endblock %}

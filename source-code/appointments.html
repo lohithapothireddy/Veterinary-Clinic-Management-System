@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import form, search, pager, head, csrf %}
+{% set title = 'Appointments' %}
+{% block content %}
+{{ head('SCHEDULING', 'Appointments', 'Schedule visits and manage the daily clinic flow.') }}
+{% if can_write('appointments') %}
+<div class="panel form-panel"><h2>Schedule appointment</h2>{{ form(fields, values, '＋ Schedule') }}
+  <p class="hint">Slots are 30 minutes long. A veterinarian cannot be booked twice in the same slot, and past times are not accepted.</p></div>
+{% endif %}
+<div class="panel">
+  <div class="panel-head"><h2>Appointment list <span class="count">{{ pg.total }}</span></h2>
+    {% call search(q, 'Search pet, owner or veterinarian') %}
+      <select name="status" aria-label="Status"><option value="">All statuses</option>{% for s in statuses %}<option{% if s == status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <input type="date" name="date" value="{{ day }}" aria-label="Date">
+    {% endcall %}
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>PET</th><th>OWNER</th><th>VETERINARIAN</th><th>DATE &amp; TIME</th><th>REASON</th><th>STATUS / ACTION</th></tr></thead>
+    <tbody>
+    {% for a in pg.items %}
+      <tr><td><a href="{{ url_for('pet_detail', item_id=a.pet.id) }}"><b>{{ a.pet.name }}</b></a><small>{{ a.pet.species }}</small></td>
+      <td>{{ a.pet.owner.name }}</td><td>{{ a.vet.name }}</td><td>{{ a.appointment_at.strftime('%d %b %Y, %I:%M %p') }}</td><td>{{ a.reason or '—' }}</td>
+      <td>
+        {% set options = transitions[a.status] %}
+        {% if options and can_write('appointment_status') %}
+        <form method="post" action="{{ url_for('appointment_status', item_id=a.id) }}" class="inline-form">{{ csrf() }}
+          <select name="status" aria-label="New status"><option selected>{{ a.status }}</option>{% for o in options %}<option>{{ o }}</option>{% endfor %}</select>
+          <button class="btn tiny">Save</button></form>
+        {% else %}<span class="pill {{ a.status | lower }}">{{ a.status }}</span>{% endif %}
+        {% if a.status == 'Scheduled' and can_write('appointments') %}<a class="btn tiny" href="{{ url_for('appointment_reschedule', item_id=a.id) }}">Reschedule</a>{% endif %}
+      </td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No appointments found.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {{ pager(pg) }}
+</div>
+{% endblock %}
